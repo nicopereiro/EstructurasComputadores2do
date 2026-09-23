@@ -1,0 +1,39 @@
+.data
+a: .float 1 , 2 , 3 , 4 , 5 , 6 , 7 , 8 , 9 , 10 , 11 , 12
+b: .space 48
+
+.text
+.globl main
+
+main:
+  la $a0 , a            #a0 = a 
+  la $t7, b             #t7 = b
+  addi $t4, $0 , 4       #t4 += t4
+
+loop:
+  lwc1 $f0 , 0($a0)         #f0 = a[i]
+  
+  add.s $f1 , $f0 , $f0     #f1 = a[i] + a[i]
+  
+  lwc1 $f0 , 4($a0)         #f0 = a[i+1]
+  swc1 $f1 , 0($t7)         #b[i] = f1
+  add.s $f1 , $f0 , $f0     #f1 = a[i] 
+  
+  lwc1 $f0 , 8($a0)         #f0 = a[i]
+  swc1 $f1 , 4($t7)         #b[i] = f1
+  
+  
+  add.s $f1 , $f0 , $f0     #f1 = a[i] + a[i]
+  
+  addi $t4, $t4, -1         #addi de t4 - 1
+  
+  swc1 $f1 , 8($t7)         #b[i] = f1
+  addi $a0 , $a0 , 12       #avanzo 12 posiciones en a
+  
+  
+  bne $t4, $0 , loop        #mientras t4 sea distinto a 0 seguimos en el bucle
+  addi $t7, $t7, 12         #avanzo 12 posiciones en b 
+ 
+end:
+  addi $v0 , $0 , 10
+  syscall
